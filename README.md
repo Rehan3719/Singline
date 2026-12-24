@@ -4,6 +4,8 @@ A lightweight, live synced-lyrics display for songs playing in Spotify on the sa
 
 No Spotify login. No API keys. No ads.
 
+Also credits to Rishi Bastia for the ideas and help.
+
 ## Features
 
 - Reads the current song title, artist, album, and live playback position from Spotify using Android's `MediaSessionManager` and `NotificationListenerService`.
