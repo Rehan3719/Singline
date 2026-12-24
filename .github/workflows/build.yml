@@ -25,12 +25,16 @@ jobs:
           gradle-version: '8.10.2'
           cache-provider: basic
 
+      - name: Place build.gradle.kts in project folder
+        run: cp .github/workflows/build.gradle.kts github/workflows/build.gradle.kts
+
       - name: Build Debug APK
+        working-directory: github/workflows
         run: gradle assembleDebug --stacktrace
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Singline-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: github/workflows/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
