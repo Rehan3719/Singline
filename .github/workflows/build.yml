@@ -25,16 +25,55 @@ jobs:
           gradle-version: '8.10.2'
           cache-provider: basic
 
-      - name: Place build.gradle.kts in project folder
-        run: cp .github/workflows/build.gradle.kts github/workflows/build.gradle.kts
+      - name: Assemble clean project layout
+        run: |
+          set -e
+          mkdir -p singline-build/app/src/main/res/values
+          mkdir -p singline-build/app/src/main/res/drawable
+          mkdir -p singline-build/app/src/main/java/com/singline/app
+
+          echo "=== All files in repo ==="
+          find . -path ./singline-build -prune -o -path ./.git -prune -o -type f -print
+
+          copy_first() {
+            local name="$1"
+            local dest="$2"
+            local found
+            found=$(find . -path ./singline-build -prune -o -path ./.git -prune -o -type f -name "$name" -print | head -n 1)
+            if [ -n "$found" ]; then
+              cp "$found" "$dest"
+              echo "Copied $found -> $dest"
+            else
+              echo "MISSING: $name"
+            fi
+          }
+
+          copy_first "settings.gradle.kts" "singline-build/settings.gradle.kts"
+          copy_first "gradle.properties" "singline-build/gradle.properties"
+          copy_first "AndroidManifest.xml" "singline-build/app/src/main/AndroidManifest.xml"
+          copy_first "strings.xml" "singline-build/app/src/main/res/values/strings.xml"
+          copy_first "ic_launcher.xml" "singline-build/app/src/main/res/drawable/ic_launcher.xml"
+          copy_first "SpotifyListenerService.kt" "singline-build/app/src/main/java/com/singline/app/SpotifyListenerService.kt"
+          copy_first "LyricsRepository.kt" "singline-build/app/src/main/java/com/singline/app/LyricsRepository.kt"
+          copy_first "MainActivity.kt" "singline-build/app/src/main/java/com/singline/app/MainActivity.kt"
+
+          for f in $(find . -path ./singline-build -prune -o -path ./.git -prune -o -type f -name "build.gradle.kts" -print); do
+            if grep -q "compileSdk" "$f"; then
+              cp "$f" "singline-build/app/build.gradle.kts"
+              echo "Copied APP $f -> singline-build/app/build.gradle.kts"
+            else
+              cp "$f" "singline-build/build.gradle.kts"
+              echo "Copied ROOT $f -> singline-build/build.gradle.kts"
+            fi
+          done
 
       - name: Build Debug APK
-        working-directory: github/workflows
+        working-directory: singline-build
         run: gradle assembleDebug --stacktrace
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Singline-debug-apk
-          path: github/workflows/app/build/outputs/apk/debug/app-debug.apk
+          path: singline-build/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
